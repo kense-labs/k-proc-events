@@ -1,9 +1,22 @@
 # k-proc-events
 
-**规划中 · Planned** · K0129 · P2 · [MIT](LICENSE)
+K0129 · 进程就绪通知 · **实验性实现** · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
-K 语言的进程就绪通知库，属于「基础库 / 进程管理」。当前提供设计和验收计划，尚无可导入实现或已通过的测试。
+单线程登记并轮询 K 标准库启动的子进程，按扫描顺序交付退出事件，每次消耗一个句柄。超时保留任务及上次输出，关闭时终止并回收剩余直接子进程。未提供操作系统级事件订阅、跨线程消费或严格墙钟顺序。
 
-[独立设计](DESIGN.md) · [接口规划](API.md) · [验收用例](ACCEPTANCE.md) · [同领域清单](https://github.com/kense-labs/kense/tree/main/ecosystem/tracks/proc.md) · [生态主仓库](https://github.com/kense-labs/kense/tree/main/ecosystem)
+## 使用与验证
 
-This is a proposed K library. No runtime or release is available yet.
+在消费项目运行 `k add kense-labs/k-proc-events` 和 `k lock`，然后在源码中使用 `import proc_events;`。
+
+[实现](proc_events.k) · [端到端示例](tests/e2e.k) · [验证记录与反例](verification/README.md)
+
+~~~sh
+k install --locked --offline
+k test --locked --offline
+k verify
+k build --locked --offline
+~~~
+
+两个真实 K 子进程的四种退出码组合，分别枚举三次正常或非法等待。按独立已交付集合核对票据、退出码、次数、剩余项、失败保留和关闭失效，允许任意合法退出顺序。端到端另测超时后就绪、异常退出、重复关闭和独立重放。
+
+[设计](DESIGN.md)、[接口草案](API.md)和[验收规划](ACCEPTANCE.md)保留立项时的约定。已验证边界以当前证据为准。
