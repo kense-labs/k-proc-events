@@ -1,22 +1,35 @@
 # k-proc-events
 
-K0129 · 进程就绪通知 · **实验性实现** · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0129 · 进程就绪通知 · **v0.2.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 单线程登记并轮询 K 标准库启动的子进程，按扫描顺序交付退出事件，每次消耗一个句柄。超时保留任务及上次输出，关闭时终止并回收剩余直接子进程。未提供操作系统级事件订阅、跨线程消费或严格墙钟顺序。
 
-## 使用与验证
+## 架构与安装
 
-在消费项目运行 `k add kense-labs/k-proc-events` 和 `k lock`，然后在源码中使用 `import proc_events;`。
+公开接口与实现位于 [`proc_events.k`](proc_events.k)。
 
-[实现](proc_events.k) · [端到端示例](tests/e2e.k) · [验证记录与反例](verification/README.md)
+在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import proc_events;`：
 
-~~~sh
+```sh
+k add kense-labs/k-proc-events --version "^0.2.0"
+k lock
+k audit
+```
+
+## 本地验证与版本演进
+
+[实现](proc_events.k) · [端到端测试](tests/e2e.k) · [形式化验证与反例](verification/README.md) · [变更日志](CHANGELOG.md)
+
+```sh
+k task ci
+# 或分步执行：
 k install --locked --offline
 k test --locked --offline
 k verify
 k build --locked --offline
-~~~
+k publish --dry-run
+```
 
-两个真实 K 子进程的四种退出码组合，分别枚举三次正常或非法等待。按独立已交付集合核对票据、退出码、次数、剩余项、失败保留和关闭失效，允许任意合法退出顺序。端到端另测超时后就绪、异常退出、重复关闭和独立重放。
+验证域：两个真实 K 子进程的四种退出码组合，分别枚举三次正常或非法等待。按独立已交付集合核对票据、退出码、次数、剩余项、失败保留和关闭失效，允许任意合法退出顺序。端到端另测超时后就绪、异常退出、重复关闭和独立重放。
 
-[设计](DESIGN.md)、[接口草案](API.md)和[验收规划](ACCEPTANCE.md)保留立项时的约定。已验证边界以当前证据为准。
+[设计](DESIGN.md)、[接口草案](API.md)与[验收规划](ACCEPTANCE.md)保留立项约定；版本演进遵循 [SemVer 2.0.0](https://github.com/kense-labs/kense/blob/main/ecosystem/VERSIONING.md)。
