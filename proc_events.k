@@ -3,15 +3,15 @@ import std;
 import os;
 struct Watch { closed: bool = false, ids: i64[>..] = [] }
 struct Event { id: i64 = 0, code: i32 = -1 }
-fn events_diagnostic(rc: i64) -> const u8[:] { if rc == 0 { return "ok"; } if rc == 1 { return "invalid request"; } if rc == 2 { return "empty"; } if rc == 3 { return "timeout"; } return "process error"; }
-fn launch(w: Watch&, cmd: const u8[:], ticket: i64&) -> i64 {
+inline fn events_diagnostic(rc: i64) -> const u8[:] { if rc == 0 { return "ok"; } if rc == 1 { return "invalid request"; } if rc == 2 { return "empty"; } if rc == 3 { return "timeout"; } return "process error"; }
+inline fn launch(w: Watch&, cmd: const u8[:], ticket: i64&) -> i64 {
     if w.closed || cmd.len < 3 || cmd[0] == 0 || cmd[cmd.len - 1] != 0 || cmd[cmd.len - 2] != 0 { return 1; }
     for j in 1..cmd.len - 1 { if cmd[j - 1] == 0 && cmd[j] == 0 { return 1; } }
     let id = proc_spawn_ex(cmd, "", "", true, "", false, false); if id <= 0 { return 4; }
     w.ids.push(id); ticket = id; return 0;
 }
 // Events are consumed exactly once. For simultaneous readiness use registration order.
-fn next_exit(w: Watch&, timeout_ms: i64, out: Event&) -> i64 {
+inline fn next_exit(w: Watch&, timeout_ms: i64, out: Event&) -> i64 {
     if timeout_ms < 0 || w.closed { return 1; } if w.ids.len == 0 { return 2; }
     let start = clock_ns();
     loop {
@@ -27,7 +27,7 @@ fn next_exit(w: Watch&, timeout_ms: i64, out: Event&) -> i64 {
         if (clock_ns() - start) / 1000000 >= timeout_ms { return 3; } sleep_ms(1);
     }
 }
-fn shutdown(w: Watch&) -> i64 {
+inline fn shutdown(w: Watch&) -> i64 {
     if w.closed { return -1; } w.closed = true; let count = w.ids.len;
     for id in w.ids { if proc_poll(id, 0) == 0 { proc_kill(id, 9); } }
     for id in w.ids { proc_wait(id); proc_close(id); } w.ids.clear(); return count;
