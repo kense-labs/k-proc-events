@@ -2,6 +2,11 @@
 
 All notable changes to `k-proc-events` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-21
+
+### Added
+- Added `cmd_valid`, `pending_count`, `is_closed`, and `is_watching` to complete the process readiness event API.
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification
